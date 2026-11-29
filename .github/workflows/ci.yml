@@ -58,7 +58,8 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
-          docker tag purchase-intent-xai-api:latest ghcr.io/$OWNER/purchase-intent-xai-api:latest
-          docker tag purchase-intent-xai-dashboard:latest ghcr.io/$OWNER/purchase-intent-xai-dashboard:latest
-          docker push ghcr.io/$OWNER/purchase-intent-xai-api:latest
-          docker push ghcr.io/$OWNER/purchase-intent-xai-dashboard:latest
+          REPO=$(echo "${{ github.event.repository.name }}" | tr '[:upper:]' '[:lower:]')
+          docker tag ${REPO}-api:latest ghcr.io/$OWNER/${REPO}-api:latest
+          docker tag ${REPO}-dashboard:latest ghcr.io/$OWNER/${REPO}-dashboard:latest
+          docker push ghcr.io/$OWNER/${REPO}-api:latest
+          docker push ghcr.io/$OWNER/${REPO}-dashboard:latest

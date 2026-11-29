@@ -1,0 +1,43 @@
+project:
+  name: "purchase-intent-xai"
+  random_state: 42
+
+data:
+  raw_path: "dataset/ecommerce_sessions.csv"
+  dictionary_path: "dataset/data_dictionary.csv"
+  target_col: "Converted"
+  test_size: 0.2
+  val_size: 0.2
+
+schema:
+  numeric_cols:
+    - Administrative
+    - Administrative_Duration
+    - Informational
+    - Informational_Duration
+    - ProductRelated
+    - ProductRelated_Duration
+    - BounceRates
+    - ExitRates
+    - PageValues
+    - SpecialDay
+  categorical_cols:
+    - Month
+    - VisitorType
+    - OperatingSystems
+    - Browser
+    - Region
+    - TrafficType
+  boolean_cols:
+    - Weekend
+
+modeling:
+  cv_folds: 5
+  primary_metric: "pr_auc"
+  imbalance_strategy: "smote"
+  models_dir: "models"
+  artifact_name: "best_pipeline.joblib"
+  metadata_name: "model_metadata.json"
+
+mlflow:
+  experiment_name: "purchase-intent-xai"

@@ -47,7 +47,7 @@ class ShapExplainer:
             }
             for name, val, fval in zip(self.feature_names, values, X_trans[0])
         ]
-        contributions.sort(key=lambda x: abs(x["shap_value"]), reverse=True)
+        contributions.sort(key=lambda x: abs(float(str(x["shap_value"]))), reverse=True)
         return contributions[:top_n]
 
     def global_importance(self, df_sample: pd.DataFrame, top_n: int = 15) -> pd.DataFrame:

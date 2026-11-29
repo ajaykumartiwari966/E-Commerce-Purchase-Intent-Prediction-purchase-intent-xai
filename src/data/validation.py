@@ -42,8 +42,10 @@ def validate_and_cast(
         if (df[rate_col].dropna() < 0).any() or (df[rate_col].dropna() > 1).any():
             raise ValueError(f"Column '{rate_col}' has values outside [0, 1].")
 
-    null_counts = df[required_cols].isna().sum()
-    if null_counts.any():
+    selected: pd.DataFrame = df[list(required_cols)]
+    null_counts = selected.isna().sum()
+    if bool(null_counts.any()):
         logger.warning("Null values detected:\n%s", null_counts[null_counts > 0])
 
-    return df[required_cols]
+    return selected
+

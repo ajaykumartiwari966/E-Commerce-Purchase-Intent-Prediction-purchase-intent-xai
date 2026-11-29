@@ -41,7 +41,7 @@ jobs:
       - name: Build and smoke-test Docker stack
         run: |
           docker compose build
-          docker compose up -d --wait
+          docker compose up -d --wait || (docker compose logs && exit 1)
           curl -f http://localhost:8000/health
           curl -f http://localhost:8501/_stcore/health
           docker compose down

@@ -1,4 +1,4 @@
-name: CI Pipeline
+name: CI/CD Pipeline
 
 on:
   push:
@@ -6,8 +6,12 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+  packages: write
+
 jobs:
-  lint-and-test:
+  lint-test-and-deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -22,6 +26,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
+          pip install pytest-cov
           pip install -e . --no-deps
 
       - name: Lint with Ruff
@@ -30,8 +35,30 @@ jobs:
       - name: Train model artifact for tests
         run: python -m src.models.selection
 
-      - name: Run pytest
-        run: pytest -v
+      - name: Run pytest with coverage
+        run: pytest -v --cov=src --cov-report=term-missing
 
-      - name: Verify Docker images build
-        run: docker compose build
+      - name: Build and smoke-test Docker stack
+        run: |
+          docker compose build
+          docker compose up -d --wait
+          curl -f http://localhost:8000/health
+          curl -f http://localhost:8501/_stcore/health
+          docker compose down
+
+      - name: Log in to GitHub Container Registry
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push Docker images to GHCR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          docker tag purchase-intent-xai-api:latest ghcr.io/$OWNER/purchase-intent-xai-api:latest
+          docker tag purchase-intent-xai-dashboard:latest ghcr.io/$OWNER/purchase-intent-xai-dashboard:latest
+          docker push ghcr.io/$OWNER/purchase-intent-xai-api:latest
+          docker push ghcr.io/$OWNER/purchase-intent-xai-dashboard:latest

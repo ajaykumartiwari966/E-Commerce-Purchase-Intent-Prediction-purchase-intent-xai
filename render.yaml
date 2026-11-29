@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: purchase-intent-api
+    runtime: docker
+    dockerfilePath: ./docker/Dockerfile.api
+    plan: free
+    healthCheckPath: /health
+
+  - type: web
+    name: purchase-intent-dashboard
+    runtime: docker
+    dockerfilePath: ./docker/Dockerfile.dashboard
+    plan: free
+    envVars:
+      - key: API_URL
+        fromService:
+          type: web
+          name: purchase-intent-api
+          property: hostport
